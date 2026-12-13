@@ -83,6 +83,8 @@ The `Store` object picks a backend at startup:
 
 Rendering: `app` and `#lockbar` have an `innerHTML` setter that patches the DOM in place (`morph`), so taps and picks don't rebuild the page and icons don't flash. It clears `onclick`/`onchange`/`oninput`/`onsubmit` on reused elements, so views must bind handlers with those properties after each render (not `addEventListener`).
 
+`render()` holds a live update back only while someone is typing in a text field (`pendingRender`), and never on the draft board: a held-back board kept showing the previous turn, so players got "Wait for X to pick" on their own turn (fixed 2026-12-13). `bindDraft` stores `ui.drawn` (`drawnKey`), and the 250 ms tick redraws any board that fell behind the room. Lobby epic ticks live in `ui.lk` (`ticks()`), so the other player pressing Ready no longer clears them.
+
 Time: every device uses `now()` = its clock + `clock.offset`, which `syncClock` reads from the server's HTTP Date header at startup (several samples, ignored under 0.75 s). Phones a few seconds off used to see 13-second timers, get stuck in the preview, or auto-pick the moment their turn came (fixed 2026-11-24). As a second guard, a device only auto-picks after it has watched that turn for the whole timer itself (`seenAt`).
 
 `Store.mutate(id, fn)` takes a pure function that returns the new room, or `null` to abort. All game logic goes through it.

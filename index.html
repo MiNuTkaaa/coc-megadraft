@@ -813,7 +813,11 @@ function route() {
 let pendingRender = false;
 function render(force) {
   const ae = document.activeElement;
-  if (!force && ae && app.contains(ae) && ["INPUT", "SELECT", "TEXTAREA"].includes(ae.tagName)) { pendingRender = true; return }
+  // Hold a live update back only while someone is typing in a form field, so it isn't wiped. Never on the draft board:
+  // a held-back board showed the old turn ("Wait for X to pick") on your own turn. Its search box survives a re-render.
+  const typing = ae && app.contains(ae) && (ae.tagName === "TEXTAREA" || ae.tagName === "SELECT" || (ae.tagName === "INPUT" && !["checkbox", "radio", "button", "submit"].includes(ae.type) && !ae.readOnly));
+  const rt = route(), onBoard = rt.v === "room" && Store.rooms[rt.id]?.phase === "draft";
+  if (!force && typing && !onBoard) { pendingRender = true; return }
   pendingRender = false;
   const openDetails = [...app.querySelectorAll("details[data-k]")].filter(d => d.open).map(d => d.dataset.k);
   draw();
@@ -1244,6 +1248,8 @@ function lacksPicker(prefix, selected) {
   return `<div class="lacks">${Object.entries(by).map(([h, arr]) => `<div class="hg"><div><img src="${HEROES[h].img}" alt="">${esc(HEROES[h].n)}</div>
     ${arr.map(e => `<label><input type="checkbox" data-${prefix}="${e.id}" ${selected.includes(e.id) ? "checked" : ""}>${img(e, "")}${esc(e.n)}</label>`).join("")}</div>`).join("")}</div>`;
 }
+// Epics ticked in the lobby but not saved yet. Kept outside the page so a live update (say the other player pressing Ready) doesn't clear them.
+const ticks = (id, s, p) => (ui.lk = ui.lk || {})[id + s] ??= [...(p.lacks?.length ? p.lacks : Store.live || s === "A" ? myLacks() : [])];
 const readLacks = prefix => [...app.querySelectorAll(`[data-${prefix}]`)].filter(c => c.checked).map(c => c.getAttribute("data-" + prefix));
 const lacksLine = p => p?.lacks?.length ? `<div class="small muted" style="margin-top:4px">Doesn't own: ${p.lacks.map(id => esc(BYID[id]?.n || id)).join(", ")}</div>` : "";
 
@@ -1267,7 +1273,7 @@ function lobbyView(id, r) {
     return `<section class="panel stack" style="margin-bottom:12px">
       ${Store.live ? "" : `<h3 style="margin:0" class="seat${s}">${esc(p.name)}</h3>`}
       <div class="rules"><h3 style="margin:0">Rules</h3>${rulesHTML(r)}</div>
-      <div><h3 style="margin:0">Epic equipment ${who} have</h3><p class="small muted" style="margin:4px 0 0">Tick everything ${Store.live ? "you haven't" : "not"} unlocked. Only epics both players own go in the pool.</p>${lacksPicker("lk" + s, p.lacks || [])}</div>
+      <div><h3 style="margin:0">Epic equipment ${who} have</h3><p class="small muted" style="margin:4px 0 0">Tick everything ${Store.live ? "you haven't" : "not"} unlocked. Only epics both players own go in the pool.</p>${lacksPicker("lk" + s, ticks(id, s, p))}</div>
       <div class="row"><button type="button" class="primary" data-ready="${s}">Ready</button><span class="small muted">The draft starts as soon as both players are ready.</span></div>
     </section>`;
   }).join("");
@@ -1286,6 +1292,12 @@ function bindLobby(id, r) {
     if (!ok) toast("Couldn't join. The seat may already be taken.");
   };
   const lb = document.getElementById("leaveB"); if (lb) lb.onclick = () => Store.mutate(id, x => { if (x.phase !== "lobby") return null; x.players.B = null; if (x.players.A) x.players.A.ready = false; return x });
+  app.querySelectorAll(".lacks input[type=checkbox]").forEach(c => c.onchange = () => {
+    const a = [...c.attributes].find(x => /^data-lk[ab]$/i.test(x.name)); if (!a) return;
+    const s = a.name.slice(-1).toUpperCase(), r0 = Store.rooms[id], list = ticks(id, s, r0?.players[s] || {}), e = a.value;
+    const next = c.checked ? [...new Set([...list, e])] : list.filter(x => x !== e);
+    ui.lk[id + s] = next; if (Store.live || s === "A") ls("megadraft-lacks", JSON.stringify(next));
+  });
   app.querySelectorAll("[data-ready]").forEach(b => b.onclick = async () => {
     const s = b.dataset.ready, lacks = readLacks("lk" + s);
     if (Store.live || s === "A") ls("megadraft-lacks", JSON.stringify(lacks));
@@ -1345,11 +1357,14 @@ function draftView(id, r) {
     <section class="panel">${poolGrid(r, seat, true)}</section>
     <section class="panel" style="margin-top:12px"><h3>Pick log</h3><div class="log">${log || "<span class='muted'>No picks yet.</span>"}</div><div class="small muted" style="margin-top:6px">* auto-picked when the timer ran out</div></section>`;
 }
+const drawnKey = (id, r) => r ? [id, r.phase, r.picks.length, curSlot(r), r.turnStart, r.rerolls || 0, r.paused ? 1 : 0, r.reroll ? 1 : 0, JSON.stringify(r.done || {})].join(":") : "";
 function bindDraft(id, r) {
   bindPoolControls();
   const i = r.picks.length, k = curSlot(r), seat = turnSeat(r), next = nextSeat(r);
+  ui.drawn = drawnKey(id, r);
   app.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => {
     const it = BYID[b.dataset.pick];
+    if (ui.drawn !== drawnKey(id, Store.rooms[id])) { render(true); return app.querySelector(`[data-pick="${it.id}"]`)?.click() }
     if (!canActFor(r, seat)) { toast(mySeats(r).length ? `Wait for ${r.players[seat].name} to pick.` : "You're watching this room."); return }
     if (inPreview(r)) { toast(`Look first: picks start in ${Math.ceil((r.previewUntil - now()) / 1000)} s.`); return }
     const why = whyIllegal(r, seat, it); if (why) { toast(why); return }
@@ -1641,6 +1656,7 @@ setInterval(() => {
 setInterval(() => {
   const rt = route(); if (rt.v !== "room") return;
   const r = Store.rooms[rt.id]; if (!r || r.phase !== "draft") return;
+  if (ui.drawn && ui.drawn !== drawnKey(rt.id, r)) render(true);
   document.querySelectorAll(".js-clock").forEach(c => {
     const big = c.classList.contains("dclock") ? "dclock" : "clock", d = deadline(r);
     c.textContent = clockText(r); c.className = big + " js-clock" + (!inPreview(r) && d && d - now() < 6000 ? " low" : "");
