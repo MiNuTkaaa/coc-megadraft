@@ -114,7 +114,7 @@ Time: every device uses `now()` = its clock + `clock.offset`, which `syncClock` 
 
 ### Flow
 
-1. **Create** (`renderCreate`): name, Town Hall chips 12-19 (default 19), +/- steppers for picks per player and the timer (default 20 s, 5 s steps, 0 = off), and a live summary card (each player's slots, the pool). The form state lives in `ui.cr`, so live re-renders don't reset it. There is no bot checkbox: the home Practice button sets `ui.practice`, which opens the same screen as "Practice draft" with the bot seated. Pool sizes come from `autoSize`: about 1.5x what both players draft, plus at least 2 spare (1.25x for epics), capped at what exists at that TH. The defaults (7 troops, 2 supers, 4 spells, 1 siege, 4 epics) give 15 / 6 / 12 / 4 / 10.
+1. **Create** (`renderCreate`): name, Town Hall chips 12-19 (default 19), +/- steppers for picks per player and the timer (default 15 s since 2026-12-16, 5 s steps, 0 = off), and a live summary card (each player's slots, the pool). The form state lives in `ui.cr`, so live re-renders don't reset it. There is no bot checkbox: the home Practice button sets `ui.practice`, which opens the same screen as "Practice draft" with the bot seated. Pool sizes come from `autoSize`: about 1.5x what both players draft, plus at least 2 spare (1.25x for epics), capped at what exists at that TH. The defaults (7 troops, 2 supers, 4 spells, 1 siege, 4 epics) give 15 / 6 / 12 / 4 / 10.
 2. **Lobby** (`lobbyView`): the opponent joins. Each seated player sees the rules (`rulesHTML`: a grid of short cards, bold headline plus one line; there is no attack-window rule since 2026-11-24), ticks the epic equipment they don't own (`lacks`, remembered in localStorage) and presses **Ready**. When both are ready, `startDraft` deals the pool, flips a coin for first pick and starts the draft. The pool doesn't exist before this point.
    - **Board preview**: the first 30 s (`PREVIEW_MS`) are for looking only. `previewUntil` is set and `turnStart` equals it, so the pick timer starts after the preview. `applyPick` refuses picks while `inPreview(r)`. A new pool from Change pool gets a fresh preview.
 3. **Draft** (`draftView`/`bindDraft`): only the board. Rules and checkboxes are gone.
@@ -127,7 +127,7 @@ Time: every device uses `now()` = its clock + `clock.offset`, which `syncClock` 
    - **Your turn** (`announceTurn`): when the turn comes back to you (live rooms and practice), a big banner pops up, the screen edge glows yellow (`body.myturn`), the phone vibrates and a chime plays unless muted (`megadraft-mute` in localStorage).
    - A selection (`ui.sel`) belongs to one room and pool (`ui.selKey`) and is dropped once the item is taken.
 4. **Attack** (`attackView`): `checkEnd` sets `armyUntil` = now + 3 min (`ARMY_MS`). A countdown shows on the room page and in the builder, and the builder locks when it reaches 0. The link can still be copied.
-   Also on this page: both rosters, "Build army link", a results form (stars, %, seconds left; `winner` compares them in that order), rematch, and close room.
+   Also on this page: both rosters, "Build army link", the result once the admin has set it, and rematch. Players can't submit results or close the room (removed 2026-12-13): the admin sets `r.winner` ("A", "B" or "tie") on the admin page, which also sets the phase to "done".
 
 ### Epic pool rule
 
@@ -154,12 +154,23 @@ Every category is dealt purely at random with a plain shuffle. There's no air/gr
 
 - Username `admin` maps to the Firebase email/password account `admin@coc-megadraft.app` (`ADMIN_EMAIL`). Firebase checks the password; it is not stored in the page.
 - When signed in, the admin sees every room (including ones older than a day), can watch any room, delete one, or delete all rooms older than a day. The admin can also delete from inside a room.
+- **Create room** (`#a-new`, 2026-12-16) opens the create screen in admin mode (`ui.crAdmin` → `ui.cr.admin`): no seat for the admin, optional Player 1 / Player 2 names. A named seat is reserved (`{name, uid: null, reserved: true}`) and its player claims it with an "I'm <name>" button; a blank seat is open and takes whoever types a name. The room is written through the admin session with `hostUid` = the admin uid, and the admin sees the invite link instead of a join form. `makeRoom()` builds every new room.
+- Seats: `seatOpen(p)` (empty or reserved, not claimed), `openSeat(r)`, `seatName(r, s)`. Leaving (`data-leave`) gives a reserved seat back to its name; the host or the admin can remove a non-host player.
+- For a non-practice room whose draft is over (attack or done), the admin row has a Winner picker: either player, Tie, or Clear (back to "attack"). It writes through the admin session (`Store.mutate(id, fn, true)`).
 - `firestore.rules` has `isAdmin()` (auth email = the admin email), which allows update and delete on any room.
 - Setup in the Firebase console:
   1. Authentication > Sign-in method: enable Email/Password.
   2. Authentication > Users: add `admin@coc-megadraft.app` with the admin password.
   3. Firestore > Rules: publish the repo's `firestore.rules`.
 - The admin signs in on a second Firebase app instance (`Store.adm`, app name "admin"), separate from the player's anonymous session (`Store.fb`). That lets the same browser play and administer at once. Deletes go through the admin session when `Store.isAdmin`.
+
+### Tournament bracket (`#bracket`, `renderBracket`, 2026-12-16)
+
+- One document, `brackets/current` (Firestore; `megadraft-bracket` in local mode). Anyone reads it; only the admin writes it (`Store.saveBracket(fn, archive)` through the admin session). Drawing a new bracket copies the old one to `brackets/<id>`.
+- Single elimination for 4–32 players plus a 3rd place match (Mikhail's choice). `seedBracket` shuffles the names into a power-of-2 bracket and spreads the byes over round 1. Stored: `{ id, name, th, n, size, players, m: { "round-index": {a?, b?, w, room, bye?} }, third: {w, room} }`. Only round 0 stores names; `brView` derives later rounds, the 3rd place pair (semifinal losers) and the champion.
+- A match's result is its `w` ("a"/"b"), else its room's admin-set `winner`. Setting a winner on the admin page also writes it to the linked match (`brMatchOfRoom`). `brSetWinner` wipes later results when a winner changes.
+- Admin per match: Create room (reserved seats, bracket TH, default settings, `extra.bracket` = match key), "<name> wins", Clear.
+- The header has a Bracket link; on phones under 440 px the mode pill is hidden so the header fits.
 
 ### Roles
 
@@ -171,9 +182,11 @@ Every category is dealt purely at random with a plain shuffle. There's no air/gr
 ## Firestore rules
 
 - **Read:** anyone.
-- **Create:** a signed-in user who sets themselves as `hostUid` and as player A.
-- **Update:** the host, the seated player B, or a newcomer taking the empty B seat. `hostUid` can't change.
+- **Create:** a signed-in user who sets themselves as `hostUid` and as player A, or the admin (any room, no seat).
+- **Update:** the host, either seated player, or a newcomer taking an open seat (empty or reserved, `seatUid()` null). `hostUid` can't change.
 - **Delete:** the host or the admin. The admin can also update any room.
+- **Winner:** only the admin can change `winner`; any other update must leave it as it was.
+- **Brackets:** anyone reads `brackets/*`; only the admin writes.
 - Draft legality is checked in the browser only. That's fine among friends. A public ladder would need a Cloud Function.
 - Rooms older than 24 h are hidden from the lists but not deleted.
 

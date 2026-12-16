@@ -110,6 +110,11 @@ body.hasdock .wrap { padding-bottom: 120px }
 .rcard { background: #fff; border-radius: 12px; padding: 9px 12px 10px; border-top: 4px solid var(--cc, var(--hacc)); box-shadow: 0 2px 0 rgba(15,24,64,.08), 0 4px 12px rgba(15,24,64,.08); display: flex; flex-direction: column; gap: 2px; min-width: 0 }
 .rcard b { font-size: 15px; line-height: 1.25 } .rcard span { font-size: 13px; line-height: 1.4; color: var(--muted) }
 .rules summary, details > summary { cursor: pointer }
+.awin { flex-basis: 100%; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding-top: 6px; border-top: 1px dashed var(--line); margin-top: 2px }
+.awin .small { margin-right: 4px }
+.awin button { padding: 6px 12px }
+.awin button.aclear { background: none; box-shadow: none; color: var(--muted); text-decoration: underline }
+.awin button.on { background: var(--hyou); color: var(--hdark); box-shadow: 0 3px 0 var(--hyou-sh) }
 .lacks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 8px }
 .lacks .hg { border: 1px solid var(--line); border-radius: 9px; padding: 6px 8px }
 .lacks .hg > div { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; margin-bottom: 4px }
@@ -250,6 +255,27 @@ label.f { font-weight: 600 }
 .lockbar { background: #f4f6ff; border-top: 0; box-shadow: 0 -10px 30px rgba(0,4,30,.4) }
 /* lobby */
 .lacks .hg { border: 0; background: #fff; border-radius: 14px; padding: 8px 10px; box-shadow: 0 2px 0 rgba(15,24,64,.08), 0 4px 12px rgba(15,24,64,.08) }
+/* bracket */
+.bhead { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; margin-bottom: 14px }
+.bchamp { background: var(--hyou); color: var(--hdark); border-radius: 16px; padding: 10px 18px; box-shadow: 0 4px 0 var(--hyou-sh); display: flex; flex-direction: column; transform: rotate(-2deg) }
+.bchamp b { font-family: var(--display); font-size: 22px } .bchamp small { font-size: 12px; font-weight: 700 }
+.bscroll { overflow-x: auto; padding-bottom: 8px; margin: 0 -4px }
+.bgrid { display: grid; grid-template-columns: repeat(var(--rounds), minmax(220px, 1fr)); gap: 14px; min-width: calc(var(--rounds) * 234px); padding: 0 4px }
+.bcol { display: flex; flex-direction: column } .bcol h3 { margin: 0 0 8px; color: var(--hmut); font-size: 12px; text-transform: uppercase; letter-spacing: .08em }
+.bcolm { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px }
+.bm { background: #fff; color: var(--hdark2); border-radius: 12px; padding: 8px 10px; box-shadow: 0 2px 0 rgba(15,24,64,.1), 0 4px 12px rgba(15,24,64,.1); display: flex; flex-direction: column; gap: 3px; min-width: 0 }
+.bm.done { opacity: .92 }
+.bn { font-weight: 700; font-size: 14px; padding: 3px 6px; border-radius: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.bn.won { background: var(--hyou); color: var(--hdark) } .bn.won::after { content: " ✓" }
+.bn.lost { color: #8a93b8; text-decoration: line-through } .bn.tbd { color: #a3abcc; font-weight: 500 }
+.blab { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--c-epic) }
+.bfoot { font-size: 12px; min-height: 16px } .bst { font-weight: 700; text-decoration: none; color: var(--hacc) }
+.bctl { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; padding-top: 6px; border-top: 1px dashed #d5daf0 }
+.bctl button { background: #e8ebf8; color: var(--hdark2); box-shadow: 0 2px 0 rgba(15,24,64,.15); padding: 5px 9px; font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.bctl button.primary { background: var(--hyou); color: var(--hdark); box-shadow: 0 3px 0 var(--hyou-sh) }
+.bctl button.on { background: var(--hyou); color: var(--hdark); box-shadow: 0 3px 0 var(--hyou-sh) }
+.bctl button.aclear { background: none; box-shadow: none; color: #6b7399; text-decoration: underline }
+.bthird { margin-top: 18px }
 /* notes and toasts */
 .note { border-radius: 14px; padding: 10px 14px; font-size: 13px; background: var(--panel2) }
 .toast { background: var(--hyou); color: var(--hdark); border-radius: 12px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,4,30,.4) }
@@ -371,6 +397,8 @@ body a:focus-visible, body button:focus-visible { outline:3px solid var(--hyou);
 header.top h1 a { display:inline-flex; align-items:center; gap:10px }
 .logo { display:inline-grid; place-items:center; width:30px; height:30px; border-radius:9px; background:#ffc928; color:#0f1840; font:15px/1 'Bowlby One',system-ui,sans-serif; font-style:normal; transform:rotate(-6deg); box-shadow:0 2px 0 rgba(0,0,0,.25) }
 .hlink { color:var(--muted); text-decoration:none; font-size:13px; font-weight:600 }
+.top .hlink + .hlink { margin-left: 16px }
+@media (max-width: 440px) { .top #mode { display: none } .top .hlink + .hlink { margin-left: 12px } }
 body .hlink { color:var(--hmut) } body .hlink:hover { color:#fff }
 .h-stage { display:grid; gap:22px }
 .h-stage > * { min-width:0 }
@@ -483,6 +511,7 @@ body .hlink { color:var(--hmut) } body .hlink:hover { color:#fff }
     <h1><a href="#"><i class="logo" aria-hidden="true">M</i>Megadraft</a></h1>
     <span id="mode" class="mode">Connecting…</span>
     <span class="spacer"></span>
+    <a class="hlink" href="#bracket">Bracket</a>
     <a class="hlink" href="#admin">Admin</a>
   </header>
   <main id="app"><p class="muted">Loading…</p></main>
@@ -499,7 +528,7 @@ const CATS = [
   { k: "spell", label: "Spells" }, { k: "siege", label: "Siege machines" }, { k: "epic", label: "Epic equipment" }];
 const TH_LEVELS = [12, 13, 14, 15, 16, 17, 18, 19];
 const EPICS_PER_HERO = 2;
-const DEFAULT_SETTINGS = { troops: 7, supers: 2, spells: 4, sieges: 1, epics: 4, timer: 20 };
+const DEFAULT_SETTINGS = { troops: 7, supers: 2, spells: 4, sieges: 1, epics: 4, timer: 15 };
 const EPICS = ITEMS.filter(i => i.c === "epic");
 const EQUIP = Object.fromEntries([...EPICS, ...COMMONS].map(e => [e.id, e]));
 const PETBY = Object.fromEntries(PETS.map(p => [p.id, p]));
@@ -623,11 +652,8 @@ function applyPick(r, id, auto) {
   for (let n = 0, ts; n < 2 && r.phase === "draft" && (ts = turnSeat(r)) && !legalItems(r, ts).length; n++) finishStuck(r, ts);
   return checkEnd(r);
 }
-function winner(r) {
-  const a = r.results?.A, b = r.results?.B; if (!a || !b) return null;
-  for (const k of ["stars", "pct", "time"]) { if (+a[k] > +b[k]) return "A"; if (+b[k] > +a[k]) return "B" }
-  return "tie";
-}
+// The winner is set by the admin on the admin page, once the draft is over: "A", "B" or "tie". Players never submit results.
+const winner = r => ["A", "B", "tie"].includes(r.winner) ? r.winner : null;
 function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a }
 const eligible = (th, c) => ITEMS.filter(i => i.c === c && i.th <= th);
 // Deal a limited, fully random pool so armies have to overlap.
@@ -646,6 +672,12 @@ function genPool(th, size, players) {
   return out;
 }
 // Both players ready: deal the pool now that we know what everyone owns, flip for first pick, start.
+// A new room in the lobby. A seat is {name, uid, ...}, a reserved name waiting for its player {name, uid: null, reserved: true}, or null (open).
+function makeRoom({ name, th, settings, hostUid, A = null, B = null, practice = false, extra = {} }) {
+  const seat = p => p && { lacks: [], ready: false, ...p };
+  return { v: 3, name, th, createdAt: now(), hostUid, phase: "lobby", first: null, practice, players: { A: seat(A), B: seat(B) },
+    settings, size: autoSize(th, settings), pool: [], picks: [], turnStart: null, paused: false, pausedLeft: null, rerolls: 0, reroll: null, winner: null, ...extra };
+}
 function startDraft(x) {
   x.pool = genPool(x.th, x.size, x.players);
   const start = now() + PREVIEW_MS;
@@ -665,7 +697,7 @@ function poolProblem(th, size, st) {
 const FIREBASE_SDK = "11.0.2";
 const ROOM_MAX_AGE = 24 * 3600 * 1000; // lists hide rooms older than a day
 const Store = {
-  live: false, backend: "local", db: null, fb: null, uid: null, isOwner: false, rooms: {}, listeners: [], loaded: false,
+  live: false, backend: "local", db: null, fb: null, uid: null, isOwner: false, rooms: {}, listeners: [], loaded: false, bracket: null,
   emit() { this.listeners.forEach(f => f()) },
   async init() {
     try {
@@ -680,6 +712,7 @@ const Store = {
     }
     if (!this.live) {
       try { this.rooms = JSON.parse(ls("megadraft-rooms") || "{}") } catch (e) { this.rooms = {} }
+      try { this.bracket = JSON.parse(ls("megadraft-bracket") || "null") } catch (e) { this.bracket = null }
       this.uid = "local"; this.isOwner = true; this.loaded = true; this.emit(); return;
     }
     const t = setTimeout(() => { if (!this.loaded) toast("Can't reach the rooms yet. Retrying…") }, 10000);
@@ -710,6 +743,18 @@ const Store = {
       this.loaded = true; clearTimeout(t);
       const o = {}; snap.forEach(d => { o[d.id] = d.data() }); this.rooms = o; this.emit();
     }, err => { console.error(err); toast("Rooms stopped updating. Reload the page.") });
+    // the tournament bracket: one document, brackets/current; anyone reads it, only the admin writes it
+    fs.onSnapshot(fs.doc(db, "brackets", "current"), d => { this.bracket = d.exists() ? d.data() : null; this.emit() }, err => console.error(err));
+  },
+  // Saves the bracket. The admin writes through its own session. fn gets a copy and returns the new bracket, or null to abort.
+  async saveBracket(fn, archive) {
+    const cur = this.bracket ? structuredClone(this.bracket) : null, next = fn(cur);
+    if (!next) return false;
+    if (this.backend !== "firebase") { if (archive && cur) ls("megadraft-bracket-" + cur.id, JSON.stringify(cur)); this.bracket = next; ls("megadraft-bracket", JSON.stringify(next)); this.emit(); return true }
+    if (!this.isAdmin) throw new Error("admin only");
+    const { fs } = this.fb, db = this.adm.db;
+    if (archive && cur) await fs.setDoc(fs.doc(db, "brackets", cur.id), cur);
+    await fs.setDoc(fs.doc(db, "brackets", "current"), next); return true;
   },
   async adminLogin(name, pass) {
     const { au } = this.fb;
@@ -721,11 +766,13 @@ const Store = {
     await this.fb.au.signOut(this.adm.auth);
     this.isAdmin = false; this.emit();
   },
+  adminUid() { return this.isAdmin ? this.adm.auth.currentUser?.uid : null
+  },
   persist() { if (!this.live) ls("megadraft-rooms", JSON.stringify(this.rooms)) },
-  async create(r) {
+  async create(r, asAdmin) {
     const id = "r" + now().toString(36) + Math.random().toString(36).slice(2, 5);
     if (!this.live) { this.rooms[id] = r; this.persist(); this.emit(); return id }
-    if (this.backend === "firebase") { const { fs, db } = this.fb; await fs.setDoc(fs.doc(db, "rooms", id), r); return id }
+    if (this.backend === "firebase") { const { fs } = this.fb, db = asAdmin && this.isAdmin ? this.adm.db : this.fb.db; await fs.setDoc(fs.doc(db, "rooms", id), r); return id }
     await this.db.doc("rooms/" + id).set(r); return id;
   },
   async remove(id) {
@@ -734,7 +781,7 @@ const Store = {
     if (this.backend === "firebase") { const { fs } = this.fb, db = this.isAdmin ? this.adm.db : this.fb.db; return fs.deleteDoc(fs.doc(db, "rooms", id)) }
     await this.db.doc("rooms/" + id).delete();
   },
-  async mutate(id, fn) {
+  async mutate(id, fn, asAdmin) {
     if (!this.live) {
       const cur = this.rooms[id]; if (!cur) return false;
       const next = fn(structuredClone(cur)); if (!next) return false;
@@ -742,7 +789,7 @@ const Store = {
     }
     if (this.backend === "firebase") {
       // server-side transaction: two players can't both take the same pick
-      const { fs, db } = this.fb, ref = fs.doc(db, "rooms", id);
+      const { fs } = this.fb, db = asAdmin && this.isAdmin ? this.adm.db : this.fb.db, ref = fs.doc(db, "rooms", id);
       return fs.runTransaction(db, async tx => {
         const s = await tx.get(ref); if (!s.exists()) return false;
         const next = fn(structuredClone(s.data())); if (!next) return false;
@@ -766,6 +813,10 @@ const mySeats = r => !Store.live ? ["A", "B"].filter(s => r.players[s] && !r.pla
 const isHost = r => !Store.live || (Store.uid && r.hostUid === Store.uid);
 const isMod = () => !Store.live || Store.isOwner;
 const canActFor = (r, seat) => mySeats(r).includes(seat);
+// A seat is open when nobody sits in it: empty, or reserved for a named player (bracket and admin rooms) who hasn't arrived yet.
+const seatOpen = p => !p || (!p.uid && !p.bot);
+const openSeat = r => r.phase === "lobby" && ["A", "B"].some(s => seatOpen(r.players?.[s]));
+const seatName = (r, s) => r.players?.[s]?.name || "Open seat";
 
 /* ---------- UI shell ---------- */
 const ui = { tab: "all", sel: null, q: "", busy: false, thFilter: ls("megadraft-th") || "all" };
@@ -806,7 +857,7 @@ function patchHTML(el, html) { const t = document.createElement("template"); t.i
 function route() {
   const h = location.hash.slice(1);
   if (h.startsWith("r-")) return { v: "room", id: h.slice(2) };
-  if (h === "create" || h === "join" || h === "admin") return { v: h };
+  if (h === "create" || h === "join" || h === "admin" || h === "bracket") return { v: h };
   if (h.startsWith("army-")) { const m = h.slice(5); return { v: "army", id: m.slice(0, -2), seat: m.slice(-1) } }
   return { v: "home" };
 }
@@ -832,6 +883,7 @@ function draw() {
   const r = route();
   document.body.classList.toggle("home", r.v === "home");
   if (r.v === "admin") return renderAdmin();
+  if (r.v === "bracket") return renderBracket();
   if (r.v === "army") return renderBuilder(r);
   if (r.v === "room") return renderRoom(r.id);
   if (r.v === "create") return renderCreate();
@@ -839,15 +891,15 @@ function draw() {
   renderHome();
 }
 app.addEventListener("focusout", () => setTimeout(() => { if (pendingRender) render() }, 0));
-window.addEventListener("hashchange", () => { ui.cr = null; ui.sel = null; ui.btab = "army"; ui.hslot = -1; ui.hpick = false; ui.tab = "all"; ui.q = ""; render(true); window.scrollTo(0, 0) });
+window.addEventListener("hashchange", () => { if (route().v !== "create") ui.crAdmin = false; ui.cr = null; ui.sel = null; ui.btab = "army"; ui.hslot = -1; ui.hpick = false; ui.tab = "all"; ui.q = ""; render(true); window.scrollTo(0, 0) });
 const phaseLabel = p => ({ lobby: "Waiting", draft: "Drafting", attack: "Attacks", done: "Finished" }[p] || p);
 const roomsList = () => Object.entries(Store.rooms).filter(([, r]) => now() - (r.createdAt || 0) < ROOM_MAX_AGE || mySeats(r).length).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
 function roomRow([id, r], cta) {
-  const open = r.phase === "lobby" && !r.players.B;
+  const open = openSeat(r);
   return `<a class="mrow" href="#r-${id}">
     <span class="th">TH${r.th}</span>
     <strong>${esc(r.name)}</strong>
-    <span class="small"><span class="seatA">${esc(r.players.A?.name)}</span>${r.players.B ? ` vs <span class="seatB">${esc(r.players.B.name)}</span>` : ` <span class="muted">waiting for an opponent</span>`}</span>
+    <span class="small"><span class="seatA">${esc(seatName(r, "A"))}</span>${r.players.B || !r.players.A ? ` vs <span class="seatB">${esc(seatName(r, "B"))}</span>` : ` <span class="muted">waiting for an opponent</span>`}</span>
     <span class="spacer"></span>
     <span class="muted small">${r.settings.troops}T · ${r.settings.spells}S · ${r.settings.sieges} siege · ${r.settings.epics}E${r.settings.timer ? ` · ${r.settings.timer}s` : ""}</span>
     ${r.practice ? `<span class="pill">Practice</span>` : ""}<span class="pill ${r.phase}">${open ? (cta || "Open seat") : phaseLabel(r.phase)}</span>
@@ -910,7 +962,7 @@ function emptyHero() {
 function heroHTML(f) {
   if (f.kind === "none") return emptyHero();
   const [id, r] = f.e, c = clockParts(f);
-  const tag = { live: `<span class="tag">Live</span>`, last: `<span class="tag last">${f.picked ? (r.phase === "attack" ? "Attacks" : "Finished") : "Last draft"}</span>`, lobby: `<span class="tag ex">${r.players.B ? "Getting ready" : "Open seat"}</span>` }[f.kind];
+  const tag = { live: `<span class="tag">Live</span>`, last: `<span class="tag last">${f.picked ? (r.phase === "attack" ? "Attacks" : "Finished") : "Last draft"}</span>`, lobby: `<span class="tag ex">${openSeat(r) ? "Open seat" : "Getting ready"}</span>` }[f.kind];
   const sub = `TH${r.th} · ${r.settings.timer ? r.settings.timer + " s a pick" : "no timer"}${r.practice ? " · practice" : ""}`;
   const watch = id && !isMine(r) ? `<a class="hwatch" href="#r-${id}">Watch</a>` : "";
   return `<div class="fh">${tag}<h2>${esc(r.name)}</h2><span class="sub">${sub}</span></div>
@@ -920,12 +972,12 @@ function heroHTML(f) {
     ${seatPage(r, "B")}</div>`;
 }
 function roomState(r) {
-  if (r.phase === "lobby") return r.players.B ? ["lobby", "Getting ready"] : ["open", "Open seat"];
+  if (r.phase === "lobby") return openSeat(r) ? ["open", "Open seat"] : ["lobby", "Getting ready"];
   return { draft: ["draft", "Drafting"], attack: ["attack", "Attacks"], done: ["done", "Finished"] }[r.phase] || ["done", r.phase];
 }
 function roomInfo(r) {
   const P = s => esc(r.players[s]?.name || "");
-  if (r.phase === "lobby") { if (!r.players.B) return "Waiting for an opponent"; const rd = ["A", "B"].filter(s => r.players[s]?.ready); return rd.length === 1 ? `${P(rd[0])} is ready` : "Marking epics and getting ready" }
+  if (r.phase === "lobby") { if (openSeat(r)) return ["A", "B"].every(s => seatOpen(r.players[s])) ? "Waiting for players" : "Waiting for an opponent"; const rd = ["A", "B"].filter(s => r.players[s]?.ready); return rd.length === 1 ? `${P(rd[0])} is ready` : "Marking epics and getting ready" }
   if (r.phase === "draft") return inPreview(r) ? "Board preview" : r.paused ? "Paused" : `Pick ${r.picks.length + 1} of ${shownPicks(r)}`;
   if (r.phase === "attack") return r.armyUntil && r.armyUntil > now() ? `Building armies · ${fmt(r.armyUntil - now())}` : "Attacking";
   const w = winner(r); return w === "tie" ? "Tie" : w ? `${P(w)} won` : "Finished";
@@ -938,7 +990,7 @@ function roomSnake(r) {
 // What the visitor can do with a room: open their own, take an open seat, or watch it live.
 function roomAction(id, r) {
   if (!Store.live || mySeats(r).length > 0 || r.hostUid === Store.uid) return ["", "Open"];
-  if (r.phase === "lobby" && !r.players.B) return ["join", "Join"];
+  if (openSeat(r)) return ["join", "Join"];
   return ["watch", r.phase === "draft" || r.phase === "lobby" ? "Watch" : "View"];
 }
 // One of my rooms: the whole card is the link back in, flagged when it's my turn.
@@ -991,7 +1043,7 @@ function renderHome() {
   ui.hfeat = f.kind + ":" + (f.e[0] || "");
   if (ui.hsel && !f.picked) ui.hsel = null;
   const hf = ui.hf || "all";
-  const isOpen = ([, r]) => r.phase === "lobby" && !r.players.B, isLive = ([, r]) => r.phase === "draft" || r.phase === "attack";
+  const isOpen = ([, r]) => openSeat(r), isLive = ([, r]) => r.phase === "draft" || r.phase === "attack";
   const mine = all.filter(([, r]) => isMine(r)).sort((a, b) => roomActivity(b[1]) - roomActivity(a[1])), others = all.filter(([, r]) => !isMine(r));
   const shown = others.filter(e => hf === "open" ? isOpen(e) : hf === "live" ? isLive(e) : true).slice(0, 30);
   const nOpen = others.filter(isOpen).length, nLive = others.filter(isLive).length;
@@ -1002,7 +1054,7 @@ function renderHome() {
     ${mine.length ? `<section class="hmine" aria-labelledby="hmt"><div class="rh"><h2 id="hmt">My rooms</h2><span>Tap a room to go back in</span></div><div class="hcards">${mine.map(myCard).join("")}</div></section>` : ""}
     <section id="hfeat" aria-label="Preview">${heroHTML(f)}</section>
     <div class="acts">
-      <a class="ac main" href="#create"><img src="icons/fireball.webp" alt=""><div><strong>Create room</strong><span>TH18 · 20 s a pick · 7 / 4 / 1 / 4</span></div></a>
+      <a class="ac main" href="#create"><img src="icons/fireball.webp" alt=""><div><strong>Create room</strong><span>TH19 · ${DEFAULT_SETTINGS.timer} s a pick · 7 / 4 / 1 / 4</span></div></a>
       <a class="ac" href="#join"><img src="icons/hog_rider.webp" alt=""><div><strong>Join</strong><span>${nOpen} room${nOpen === 1 ? "" : "s"} waiting for an opponent</span></div></a>
       <a class="ac" href="#create" data-practice><img src="icons/battle_drill.webp" alt=""><div><strong>Practice</strong><span>Draft against the bot</span></div></a>
     </div>
@@ -1042,7 +1094,7 @@ setInterval(() => {
 /* ---------- create ---------- */
 function renderCreate() {
   // The form lives in ui.cr so live re-renders (a room changing elsewhere) never reset what the host typed.
-  if (!ui.cr) { ui.cr = { me: ls("megadraft-name") || "", name: "", th: 19, ...DEFAULT_SETTINGS, bot: !!ui.practice }; ui.practice = false }
+  if (!ui.cr) { ui.cr = { me: ls("megadraft-name") || "", name: "", th: 19, ...DEFAULT_SETTINGS, bot: !!ui.practice, admin: !!ui.crAdmin && Store.isAdmin, p1: "", p2: "" }; ui.practice = false; ui.crAdmin = false }
   const c = ui.cr, settings = { troops: c.troops, supers: Math.min(2, c.supers, c.troops), spells: c.spells, sieges: c.sieges, epics: c.epics, timer: c.timer };
   const size = autoSize(c.th, settings), prob = poolProblem(c.th, size, settings);
   const LIM = { troops: [1, 12, 1], supers: [0, Math.min(2, c.troops), 1], spells: [0, 8, 1], sieges: [0, 2, 1], epics: [0, 8, 1], timer: [0, 120, 5] };
@@ -1058,12 +1110,16 @@ function renderCreate() {
     <div class="row cr-top"><a href="#" class="small muted">← Back</a></div>
     <form id="cf" class="cr-grid" novalidate>
       <section class="panel cr-main">
-        <div class="cr-head">${c.bot ? `<span class="tag ex">Practice</span>` : ""}<h2>${c.bot ? "Practice draft" : "Create room"}</h2></div>
-        <p class="muted cr-lead">${c.bot ? "The bot takes the other seat and picks on its own. Same rules as a real draft." : "Set the rules, then send the room to your opponent. The pool is dealt once you're both ready."}</p>
-        <div class="cr-names">
+        <div class="cr-head">${c.bot ? `<span class="tag ex">Practice</span>` : c.admin ? `<span class="tag ex">Admin</span>` : ""}<h2>${c.bot ? "Practice draft" : "Create room"}</h2></div>
+        <p class="muted cr-lead">${c.bot ? "The bot takes the other seat and picks on its own. Same rules as a real draft." : c.admin ? "You won't take a seat. Name the players to reserve their seats, or leave them blank so any two players can join." : "Set the rules, then send the room to your opponent. The pool is dealt once you're both ready."}</p>
+        ${c.admin ? `<div class="cr-names">
+          <label class="f">Player 1 (optional)<input id="c-p1" maxlength="24" value="${esc(c.p1)}"></label>
+          <label class="f">Player 2 (optional)<input id="c-p2" maxlength="24" value="${esc(c.p2)}"></label>
+          <label class="f" style="grid-column:1/-1">Room name<input id="c-name" maxlength="40" placeholder="Match room" value="${esc(c.name)}"></label>
+        </div>` : `<div class="cr-names">
           <label class="f">Your in-game name<input id="c-me" required maxlength="24" value="${esc(c.me)}" autocomplete="nickname"></label>
           <label class="f">Room name<input id="c-name" maxlength="40" placeholder="${esc((c.me || "My") + "'s room")}" value="${esc(c.name)}"></label>
-        </div>
+        </div>`}
         <div class="cr-sec"><h3>Town Hall</h3><div class="cr-th" role="radiogroup" aria-label="Town Hall">${TH_LEVELS.map(t => `<button type="button" role="radio" aria-checked="${t === c.th}" data-th="${t}" class="${t === c.th ? "on" : ""}">${t}</button>`).join("")}</div></div>
         <div class="cr-sec"><h3>Picks per player</h3><div class="cr-steps">
           ${step("troops", "Troops", "barbarian", "troop", "Regular and super")}
@@ -1090,7 +1146,8 @@ function renderCreate() {
       </aside>
     </form></div>`;
   const me = document.getElementById("c-me"), nm = document.getElementById("c-name");
-  me.oninput = () => { c.me = me.value; nm.placeholder = (c.me || "My") + "'s room" };
+  if (me) me.oninput = () => { c.me = me.value; nm.placeholder = (c.me || "My") + "'s room" };
+  for (const k of ["p1", "p2"]) { const el = document.getElementById("c-" + k); if (el) el.oninput = () => { c[k] = el.value } }
   nm.oninput = () => { c.name = nm.value };
   app.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { c.th = +b.dataset.th; render(true) });
   app.querySelectorAll("[data-st]").forEach(b => b.onclick = () => {
@@ -1101,16 +1158,21 @@ function renderCreate() {
   document.getElementById("cf").onsubmit = async e => {
     e.preventDefault();
     if (prob) { toast(prob); return }
+    if (c.admin) {
+      if (!Store.isAdmin) { toast("Sign in as admin first."); return }
+      const p1 = c.p1.trim(), p2 = c.p2.trim();
+      if (p1 && p1.toLowerCase() === p2.toLowerCase()) { toast("The two players need different names."); return }
+      const r = makeRoom({ name: c.name.trim() || (p1 && p2 ? `${p1} vs ${p2}` : "Match room"), th: c.th, settings, hostUid: Store.adminUid(),
+        A: p1 ? { name: p1, uid: null, reserved: true } : null, B: p2 ? { name: p2, uid: null, reserved: true } : null });
+      try { const id = await Store.create(r, true); ui.cr = null; location.hash = "r-" + id } catch (err) { toast("Couldn't create the room. Check the Firestore rules.") }
+      return;
+    }
     const name = c.me.trim(); if (!name) { me.focus(); toast("Enter your in-game name."); return }
     ls("megadraft-name", name);
     if (Store.live && !Store.uid) { toast("Sign in to Claude to create a room."); return }
     const bot = c.bot;
-    const r = {
-      v: 3, name: c.name.trim() || `${name}'s room`, th: c.th, createdAt: now(), hostUid: Store.uid,
-      phase: "lobby", first: null, practice: bot,
-      players: { A: { name, uid: Store.uid, lacks: myLacks(), ready: false }, B: bot ? { name: "Bot", uid: "bot", bot: true, lacks: [], ready: true } : null },
-      settings, size, pool: [], picks: [], turnStart: null, paused: false, pausedLeft: null, rerolls: 0, reroll: null, results: { A: null, B: null }
-    };
+    const r = makeRoom({ name: c.name.trim() || `${name}'s room`, th: c.th, settings, hostUid: Store.uid, practice: bot,
+      A: { name, uid: Store.uid, lacks: myLacks() }, B: bot ? { name: "Bot", uid: "bot", bot: true, ready: true } : null });
     try { const id = await Store.create(r); ui.cr = null; location.hash = "r-" + id } catch (err) { toast("Couldn't create the room. Check your connection and try again.") }
   };
 }
@@ -1138,11 +1200,22 @@ function renderAdmin() {
   const age = r => { const m = Math.round((now() - (r.createdAt || 0)) / 60000); return m < 60 ? m + " min" : m < 1440 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " d" };
   app.innerHTML = head + `
     <div class="row" style="margin-bottom:12px"><span class="muted small">Signed in as admin · ${all.length} room${all.length === 1 ? "" : "s"}</span><span class="spacer"></span>
+      <a class="btn" href="#bracket">Bracket</a><button type="button" class="primary" id="a-new">Create room</button>
       ${all.some(([, r]) => now() - (r.createdAt || 0) > ROOM_MAX_AGE) ? `<button type="button" class="danger" id="a-old">Delete rooms older than a day</button>` : ""}<button type="button" id="a-out">Sign out</button></div>
     <div class="list">${all.length ? all.map(([id, r]) => `<div class="mrow"><span class="th">TH${r.th}</span><strong>${esc(r.name)}</strong>
       <span class="small"><span class="seatA">${esc(r.players?.A?.name)}</span>${r.players?.B ? ` vs <span class="seatB">${esc(r.players.B.name)}</span>` : ""}</span><span class="spacer"></span>
       <span class="muted small">${age(r)} ago</span><span class="pill ${r.phase}">${phaseLabel(r.phase)}</span>
-      <a class="btn" href="#r-${id}">Watch</a><button type="button" class="danger" data-adel="${id}">Delete</button></div>`).join("") : `<div class="note">No rooms.</div>`}</div>`;
+      <a class="btn" href="#r-${id}">Watch</a><button type="button" class="danger" data-adel="${id}">Delete</button>
+      ${(r.phase === "attack" || r.phase === "done") && r.players?.B && !r.practice ? `<div class="awin"><span class="small muted">Winner</span>${["A", "B", "tie"].map(s => `<button type="button" data-awin="${id}|${s}" class="${r.winner === s ? "on" : ""}" aria-pressed="${r.winner === s}">${s === "tie" ? "Tie" : `<span class="seat${s}">${esc(r.players[s].name)}</span>`}</button>`).join("")}${r.winner ? `<button type="button" data-awin="${id}|" class="aclear">Clear</button>` : ""}</div>` : ""}</div>`).join("") : `<div class="note">No rooms.</div>`}</div>`;
+  app.querySelectorAll("[data-awin]").forEach(b => b.onclick = async () => {
+    const [rid, w] = b.dataset.awin.split("|");
+    try {
+      await Store.mutate(rid, x => { if (x.phase !== "attack" && x.phase !== "done") return null; x.winner = w || null; x.phase = w ? "done" : "attack"; return x }, true);
+      const key = brMatchOfRoom(rid);   // a bracket match played in this room takes the same result
+      if (key) await Store.saveBracket(b => brSetWinner(b, key, w === "A" ? "a" : w === "B" ? "b" : null));
+      toast(w ? "Winner saved." : "Winner cleared.");
+    } catch (e) { toast("Couldn't save. Check the Firestore rules.") }
+  });
   app.querySelectorAll("[data-adel]").forEach(b => b.onclick = () => confirmInline(b, "Sure?", async () => { try { await Store.remove(b.dataset.adel); toast("Room deleted.") } catch (e) { toast("Couldn't delete. Check the Firestore rules.") } }));
   const old = document.getElementById("a-old");
   if (old) old.onclick = () => confirmInline(old, "Delete all old rooms?", async () => {
@@ -1150,7 +1223,135 @@ function renderAdmin() {
     let n = 0; for (const id of ids) { try { await Store.remove(id); n++ } catch (e) { } }
     toast(`Deleted ${n} of ${ids.length} old rooms.`);
   });
+  document.getElementById("a-new").onclick = () => { ui.crAdmin = true; location.hash = "create" };
   document.getElementById("a-out").onclick = async () => { await Store.adminLogout(); location.hash = "" };
+}
+
+/* ---------- tournament bracket ---------- */
+// Single elimination with a 3rd place match. Stored as one document:
+// { id, name, th, createdAt, n, size, players: [names in seeded order], m: { "r-i": {a?, b?, w: "a"|"b"|null, room} }, third: {w, room} }
+// Round 0 keeps its two names; later rounds get theirs from the winners below, so only results are stored.
+const BR_MIN = 4, BR_MAX = 32;
+const brRounds = b => Math.log2(b.size);
+const brKey = (r, i) => r + "-" + i;
+function seedBracket(names) {
+  const n = names.length, size = 2 ** Math.ceil(Math.log2(n)), half = size / 2, byes = size - n;
+  const order = shuffle(names), byeAt = new Set(Array.from({ length: byes }, (_, k) => Math.floor(k * half / byes)));
+  const m = {}; let p = 0;
+  for (let i = 0; i < half; i++) m[brKey(0, i)] = byeAt.has(i) ? { a: order[p++], b: null, w: "a", room: null, bye: true } : { a: order[p++], b: order[p++], w: null, room: null };
+  for (let r = 1; r < Math.log2(size); r++) for (let i = 0; i < size >> (r + 1); i++) m[brKey(r, i)] = { w: null, room: null };
+  return { n, size, players: order, m, third: { w: null, room: null } };
+}
+// The bracket with names and results filled in: rounds[r][i] = {key, a, b, w, winner, loser, room}
+function brView(b) {
+  const R = brRounds(b), rounds = [];
+  const fromRoom = m => { const rr = m.room && Store.rooms[m.room]; return rr?.winner === "A" ? "a" : rr?.winner === "B" ? "b" : null };
+  const fill = (key, a, b0, m) => {
+    const w = m.bye ? "a" : a && b0 ? (m.w || fromRoom(m)) : null;
+    return { key, a, b: b0, w, bye: !!m.bye, room: m.room, winner: w ? (w === "a" ? a : b0) : null, loser: w && !m.bye ? (w === "a" ? b0 : a) : null };
+  };
+  for (let r = 0; r < R; r++) {
+    rounds.push(Array.from({ length: b.size >> (r + 1) }, (_, i) => {
+      const m = b.m[brKey(r, i)] || {};
+      return r === 0 ? fill(brKey(0, i), m.a, m.b, m) : fill(brKey(r, i), rounds[r - 1][2 * i].winner, rounds[r - 1][2 * i + 1].winner, m);
+    }));
+  }
+  const semis = R >= 2 ? rounds[R - 2] : null;
+  const third = semis ? fill("third", semis[0].loser, semis[1].loser, b.third || {}) : null;
+  return { rounds, third, champion: rounds[R - 1][0].winner };
+}
+const brMatch = (b, key) => key === "third" ? b.third : b.m[key];
+// Set (or clear) a match result. If the winner changes, later results that depended on it are wiped.
+function brSetWinner(b, key, w) {
+  if (!b) return null;
+  const m = brMatch(b, key); if (!m || m.bye) return null;
+  const before = brView(b), was = key === "third" ? before.third?.winner : before.rounds[+key.split("-")[0]][+key.split("-")[1]].winner;
+  m.w = w || null;
+  if (!w && m.room && Store.rooms[m.room]?.winner) m.room = null;   // cleared by hand: stop following the room's result
+  const after = brView(b), now_ = key === "third" ? after.third?.winner : after.rounds[+key.split("-")[0]][+key.split("-")[1]].winner;
+  if (key !== "third" && was !== now_) {
+    const [r, i] = key.split("-").map(Number), R = brRounds(b);
+    for (let rr = r + 1; rr < R; rr++) { const k = brKey(rr, i >> (rr - r)); b.m[k] = { w: null, room: null } }
+    if (r <= R - 2) b.third = { w: null, room: null };
+  }
+  return b;
+}
+const brMatchOfRoom = id => { const b = Store.bracket; if (!b?.m) return null; if (b.third?.room === id) return "third"; return Object.keys(b.m).find(k => b.m[k].room === id) || null };
+function brRoundName(b, r) { const left = brRounds(b) - r; return left === 1 ? "Final" : left === 2 ? "Semifinals" : left === 3 ? "Quarterfinals" : `Round of ${b.size >> r}` }
+
+function renderBracket() {
+  // ignore a malformed document (for example a refused write that shows for a moment before the server undoes it)
+  const b = Store.bracket?.size >= 2 && Store.bracket.m ? Store.bracket : null, admin = Store.isAdmin || (!Store.live && Store.backend === "local");
+  const head = `<div class="row" style="margin-bottom:8px"><a href="#" class="small muted">← Home</a><span class="spacer"></span>${admin && b && !ui.brNew ? `<button type="button" id="br-new">New bracket</button>` : ""}</div>`;
+  if (!Store.loaded) { app.innerHTML = head + `<p class="muted">Loading…</p>`; return }
+  if (admin && (!b || ui.brNew)) return bracketSetup(head, b);
+  if (!b) { app.innerHTML = head + `<h2>Bracket</h2><div class="note">No tournament bracket yet. The admin creates it.</div>`; return }
+  const v = brView(b), R = v.rounds.length;
+  const nm = (x, seat, win) => x ? `<span class="bn ${win === true ? "won" : win === false ? "lost" : ""}">${esc(x)}</span>` : `<span class="bn tbd">${seat}</span>`;
+  const card = (mt, label) => {
+    const rr = mt.room && Store.rooms[mt.room], ready = mt.a && mt.b;
+    const st = mt.bye ? `<span class="small muted">Bye</span>` : rr ? `<a class="bst ${rr.phase}" href="#r-${mt.room}">${phaseLabel(rr.phase)} · ${rr.phase === "lobby" ? "Open room" : "Watch"}</a>` : mt.w ? "" : ready ? `<span class="small muted">Room not created yet</span>` : `<span class="small muted">Waiting for earlier matches</span>`;
+    const ctl = admin && ready && !mt.bye ? `<div class="bctl">
+        ${!rr && !mt.w ? `<button type="button" class="primary" data-brroom="${mt.key}">Create room</button>` : ""}
+        ${["a", "b"].map(s => `<button type="button" data-brwin="${mt.key}|${s}" class="${mt.w === s ? "on" : ""}" aria-pressed="${mt.w === s}" title="Mark ${esc(mt[s])} as the winner">${esc(mt[s])} wins</button>`).join("")}
+        ${mt.w ? `<button type="button" class="aclear" data-brwin="${mt.key}|">Clear</button>` : ""}</div>` : "";
+    return `<div class="bm ${mt.w ? "done" : ""}" data-key="${mt.key}">${label ? `<div class="blab">${label}</div>` : ""}
+      ${nm(mt.a, "TBD", mt.w ? mt.w === "a" : null)}${mt.bye ? `<span class="bn tbd">—</span>` : nm(mt.b, "TBD", mt.w ? mt.w === "b" : null)}
+      <div class="bfoot">${st}</div>${ctl}</div>`;
+  };
+  app.innerHTML = head + `
+    <div class="bhead"><div><span class="th">TH${b.th}</span><h2 style="margin:6px 0 0">${esc(b.name)}</h2><div class="small muted">${b.n} players · single elimination · 3rd place match</div></div>
+      ${v.champion ? `<div class="bchamp"><small>Champion</small><b>${esc(v.champion)}</b>${v.third?.winner ? `<small>3rd place: ${esc(v.third.winner)}</small>` : ""}</div>` : ""}</div>
+    <div class="bscroll"><div class="bgrid" style="--rounds:${R}">
+      ${v.rounds.map((round, r) => `<div class="bcol"><h3>${brRoundName(b, r)}</h3><div class="bcolm">${round.map(mt => card(mt)).join("")}</div>
+        ${r === R - 1 && v.third ? `<div class="bthird">${card(v.third, "3rd place")}</div>` : ""}</div>`).join("")}
+    </div></div>
+    ${admin ? `<p class="small muted" style="margin-top:10px">Create a room for a match when both players are known. Its seats are reserved by name, and each player taps "I'm &lt;name&gt;" to sit. The winner you set for that room on the admin page moves on here. You can also set a winner here directly, for a walkover or a no-show.</p>` : ""}`;
+  const nb = document.getElementById("br-new"); if (nb) nb.onclick = () => { ui.brNew = true; render(true) };
+  app.querySelectorAll("[data-brwin]").forEach(x => x.onclick = async () => {
+    const [key, w] = x.dataset.brwin.split("|");
+    try { await Store.saveBracket(bb => brSetWinner(bb, key, w)) } catch (e) { toast("Couldn't save. Check the Firestore rules.") }
+  });
+  app.querySelectorAll("[data-brroom]").forEach(x => x.onclick = async () => {
+    const key = x.dataset.brroom, mt = key === "third" ? v.third : v.rounds[+key.split("-")[0]][+key.split("-")[1]];
+    x.disabled = true;
+    try {
+      const label = key === "third" ? "3rd place" : brRoundName(b, +key.split("-")[0]);
+      const room = makeRoom({ name: `${label}: ${mt.a} vs ${mt.b}`, th: b.th, settings: { ...DEFAULT_SETTINGS }, hostUid: Store.backend === "firebase" ? Store.adminUid() : Store.uid,
+        A: { name: mt.a, uid: null, reserved: true }, B: { name: mt.b, uid: null, reserved: true }, extra: { bracket: key } });
+      const id = await Store.create(room, true);
+      await Store.saveBracket(bb => { const m = brMatch(bb, key); if (!m || m.room) return null; m.room = id; return bb });
+      toast("Room created. Send the players the bracket or the room link.");
+    } catch (e) { x.disabled = false; toast("Couldn't create the room. Check the Firestore rules.") }
+  });
+}
+function bracketSetup(head, old) {
+  const c = ui.brf = ui.brf || { name: "", th: 19, names: "" };
+  const list = [...new Set(c.names.split("\n").map(s => s.trim()).filter(Boolean))];
+  const dupes = c.names.split("\n").map(s => s.trim()).filter(Boolean).length - list.length;
+  const prob = list.length < BR_MIN ? `Add at least ${BR_MIN} players.` : list.length > BR_MAX ? `At most ${BR_MAX} players.` : "";
+  const size = list.length >= 2 ? 2 ** Math.ceil(Math.log2(list.length)) : 0;
+  app.innerHTML = head + `<section class="panel stack" style="max-width:640px">
+    <h2 style="margin:0">${old ? "New bracket" : "Create the bracket"}</h2>
+    <p class="small muted" style="margin:0">Single elimination with a 3rd place match. The site draws a random seeding.${old ? " The current bracket is archived." : ""}</p>
+    <label class="f">Tournament name<input id="bf-name" maxlength="40" placeholder="Clan Megadraft Cup" value="${esc(c.name)}"></label>
+    <div><div class="small muted" style="margin-bottom:6px">Town Hall for every match</div><div class="cr-th">${TH_LEVELS.map(x => `<button type="button" data-bth="${x}" class="${x === c.th ? "on" : ""}">${x}</button>`).join("")}</div></div>
+    <label class="f">Players, one in-game name per line<textarea id="bf-names" rows="10" placeholder="One name per line">${esc(c.names)}</textarea></label>
+    <div class="small muted">${list.length} player${list.length === 1 ? "" : "s"}${size ? ` · ${size}-slot bracket${size - list.length ? `, ${size - list.length} bye${size - list.length === 1 ? "" : "s"}` : ""}` : ""}${dupes ? ` · ${dupes} duplicate name${dupes === 1 ? "" : "s"} ignored` : ""}</div>
+    <div id="bf-err" class="err" ${prob ? "" : "hidden"}>${prob}</div>
+    <div class="row"><button type="button" class="primary" id="bf-go" ${prob ? "disabled" : ""}>Draw the bracket</button>${old ? `<button type="button" id="bf-cancel">Cancel</button>` : ""}</div>
+  </section>`;
+  const nm = document.getElementById("bf-name"), ta = document.getElementById("bf-names");
+  nm.oninput = () => { c.name = nm.value };
+  ta.oninput = () => { c.names = ta.value; const pos = ta.selectionStart; render(true); const n = document.getElementById("bf-names"); n.focus(); n.setSelectionRange(pos, pos) };
+  app.querySelectorAll("[data-bth]").forEach(x => x.onclick = () => { c.th = +x.dataset.bth; render(true) });
+  const cancel = document.getElementById("bf-cancel"); if (cancel) cancel.onclick = () => { ui.brNew = false; render(true) };
+  document.getElementById("bf-go").onclick = x => confirmInline(x.currentTarget, old ? "Archive the old one and draw?" : "Draw it?", async () => {
+    try {
+      const nb = { id: "b" + now().toString(36), name: c.name.trim() || "Megadraft Cup", th: c.th, createdAt: now(), ...seedBracket(list) };
+      await Store.saveBracket(() => nb, true); ui.brNew = false; ui.brf = null; render(true);
+    } catch (e) { toast("Couldn't save. Check the Firestore rules.") }
+  });
 }
 
 /* ---------- join ---------- */
@@ -1158,7 +1359,7 @@ function renderJoin() {
   const all = roomsList();
   const f = ui.thFilter;
   const match = ([, r]) => f === "all" || String(r.th) === f;
-  const open = all.filter(([, r]) => r.phase === "lobby" && !r.players.B).filter(match);
+  const open = all.filter(([, r]) => openSeat(r)).filter(match);
   const live = all.filter(([, r]) => !r.practice && (r.phase === "draft" || r.phase === "attack")).filter(match);
   app.innerHTML = `
     <div class="row" style="margin-bottom:8px"><a href="#" class="small muted">← Back</a></div>
@@ -1239,7 +1440,7 @@ function rulesHTML(r) {
     ${card("New pool", `Either player can ask, the other must accept. Up to ${MAX_REROLLS} per room.`)}
     ${card("Finish early", `Once you have ${m.troops} troops, ${m.spells} spells, ${m.sieges} siege and ${m.epics} epics, you can skip your remaining turns.`)}
     ${card("Build your army", `${ARMY_MS / 60000} minutes after the draft, then copy the link into the game.`, "siege")}
-    ${card("Winner", "Most stars, then destruction %, then time left.")}
+    ${card("Winner", "The admin confirms it after both attacks: most stars, then destruction %, then time left.")}
   </div>`;
 }
 const myLacks = () => { try { return JSON.parse(ls("megadraft-lacks") || "[]") } catch (e) { return [] } };
@@ -1254,17 +1455,25 @@ const readLacks = prefix => [...app.querySelectorAll(`[data-${prefix}]`)].filter
 const lacksLine = p => p?.lacks?.length ? `<div class="small muted" style="margin-top:4px">Doesn't own: ${p.lacks.map(id => esc(BYID[id]?.n || id)).join(", ")}</div>` : "";
 
 function lobbyView(id, r) {
-  const A = r.players.A, B = r.players.B, me = mySeats(r);
-  const seated = me.length > 0;
-  const joinBox = !B && !(Store.live && seated) ? `
-    <form id="jf" class="row"><label class="f">Your in-game name<input id="j-me" required maxlength="24" value="${esc(ls("megadraft-name") || "")}"></label>
-    <button class="primary" type="submit" style="align-self:flex-end">Join as opponent</button></form>` : "";
+  const me = mySeats(r), seated = me.length > 0;
+  // the admin who made the room only hands out the link; it never takes a seat in it
+  const adminHost = Store.isAdmin && r.hostUid === Store.adminUid();
+  const canJoin = r.phase === "lobby" && !(Store.live && seated) && !adminHost;
+  const firstFree = ["A", "B"].find(s => !r.players[s]);   // the seat a newcomer typing a name takes
+  const nameForm = s => `<form id="jf" class="row" data-seat="${s}"><label class="f">Your in-game name<input id="j-me" required maxlength="24" value="${esc(ls("megadraft-name") || "")}"></label>
+    <button class="primary" type="submit" style="align-self:flex-end">Join</button></form>`;
+  const invite = `<div class="invite"><div class="small muted">Send this link. It opens straight into this room.</div><div class="row"><input readonly class="linkbox" value="${esc(roomLink(id))}" aria-label="Room link" onfocus="this.select()"><button type="button" class="primary" data-copylink="${id}">Copy link</button></div></div>`;
   const status = p => p.ready ? `<span class="pill attack">Ready</span>` : `<span class="pill">Not ready</span>`;
   const card = s => {
     const p = r.players[s];
-    if (!p) return `<section class="panel roster B"><div class="head"><span class="name seatB">Open seat</span></div>${joinBox || (seated ? `<div class="invite"><div class="small muted">Send your opponent this link. It opens straight into this room.</div><div class="row"><input readonly class="linkbox" value="${esc(roomLink(id))}" aria-label="Room link" onfocus="this.select()"><button type="button" class="primary" data-copylink="${id}">Copy link</button></div></div>` : `<div class="small muted">Waiting for someone to join.</div>`)}</section>`;
-    const kick = s === "B" && (isHost(r) || canActFor(r, "B")) ? `<button type="button" id="leaveB">${canActFor(r, "B") && !isHost(r) ? "Leave" : "Remove"}</button>` : "";
-    return `<section class="panel roster ${s}"><div class="head"><span class="name seat${s}">${esc(p.name)}</span>${s === "A" ? `<span class="pill">Host</span>` : ""}${p.bot ? `<span class="pill">Bot</span>` : ""}<span class="spacer"></span>${status(p)}${kick}</div>${lacksLine(p)}</section>`;
+    if (seatOpen(p)) {
+      const body = canJoin ? (p ? `<button type="button" class="primary" data-claim="${s}">I'm ${esc(p.name)}</button>` : s === firstFree ? nameForm(s) : `<div class="small muted">Join the other seat first.</div>`)
+        : seated || isHost(r) || Store.isAdmin ? invite : `<div class="small muted">Waiting for ${p ? esc(p.name) : "someone"} to join.</div>`;
+      return `<section class="panel roster ${s}"><div class="head"><span class="name seat${s}">${p ? esc(p.name) : "Open seat"}</span>${p ? `<span class="pill">Not here yet</span>` : ""}</div>${body}</section>`;
+    }
+    const host = p.uid === r.hostUid, mine = canActFor(r, s);
+    const kick = !host && !p.bot && (mine || isHost(r) || Store.isAdmin) ? `<button type="button" data-leave="${s}">${mine && Store.live ? "Leave" : "Remove"}</button>` : "";
+    return `<section class="panel roster ${s}"><div class="head"><span class="name seat${s}">${esc(p.name)}</span>${host ? `<span class="pill">Host</span>` : ""}${p.bot ? `<span class="pill">Bot</span>` : ""}<span class="spacer"></span>${status(p)}${kick}</div>${lacksLine(p)}</section>`;
   };
   // each seat on this device that isn't ready yet: rules, epics you don't own, Ready
   const setup = me.filter(s => r.players[s] && !r.players[s].bot).map(s => {
@@ -1283,15 +1492,32 @@ function lobbyView(id, r) {
     ${!seated ? `<div class="panel stack"><div class="rules"><h3 style="margin:0">Rules</h3>${rulesHTML(r)}</div>${freeLine(r)}</div>` : ""}`;
 }
 function bindLobby(id, r) {
-  const jf = document.getElementById("jf");
-  if (jf) jf.onsubmit = async e => {
-    e.preventDefault();
-    const me = document.getElementById("j-me").value.trim(); ls("megadraft-name", me);
-    if (Store.live && !Store.uid) { toast("Sign in to Claude to join."); return }
-    const ok = await Store.mutate(id, x => { if (x.phase !== "lobby" || x.players.B) return null; x.players.B = { name: me, uid: Store.uid, lacks: myLacks(), ready: false }; return x }).catch(() => false);
-    if (!ok) toast("Couldn't join. The seat may already be taken.");
+  // take a seat: an open one with the name typed in, or a seat reserved for you by name
+  const claim = async (s, typed) => {
+    if (Store.live && !Store.uid) { toast("Couldn't reach the room server. Reload and try again."); return }
+    const ok = await Store.mutate(id, x => {
+      const p = x.players[s];
+      if (x.phase !== "lobby" || !seatOpen(p) || (Store.live && mySeats(x).length)) return null;
+      const name = p?.reserved ? p.name : typed;
+      if (!name || ["A", "B"].some(o => o !== s && x.players[o]?.name?.toLowerCase() === name.toLowerCase())) return null;
+      x.players[s] = { name, uid: Store.uid, lacks: myLacks(), ready: false, ...(p?.reserved ? { reserved: true } : {}) };
+      return x;
+    }).catch(() => false);
+    if (!ok) toast("Couldn't join. The seat may be taken, or that name is already in the room.");
   };
-  const lb = document.getElementById("leaveB"); if (lb) lb.onclick = () => Store.mutate(id, x => { if (x.phase !== "lobby") return null; x.players.B = null; if (x.players.A) x.players.A.ready = false; return x });
+  const jf = document.getElementById("jf");
+  if (jf) jf.onsubmit = e => { e.preventDefault(); const me = document.getElementById("j-me").value.trim(); if (!me) return; ls("megadraft-name", me); claim(jf.dataset.seat, me) };
+  app.querySelectorAll("[data-claim]").forEach(b => b.onclick = () => claim(b.dataset.claim));
+  // leaving gives a reserved seat back to its name; the other player has to press Ready again
+  app.querySelectorAll("[data-leave]").forEach(b => b.onclick = () => {
+    const s = b.dataset.leave, admin = Store.isAdmin && !canActFor(r, s) && !isHost(r);
+    Store.mutate(id, x => {
+      const p = x.players[s]; if (x.phase !== "lobby" || !p || p.uid === x.hostUid) return null;
+      x.players[s] = p.reserved ? { name: p.name, uid: null, reserved: true, lacks: [], ready: false } : null;
+      const o = x.players[other(s)]; if (o && !o.bot) o.ready = false;
+      return x;
+    }, admin).catch(() => toast("Couldn't change the seat."));
+  });
   app.querySelectorAll(".lacks input[type=checkbox]").forEach(c => c.onchange = () => {
     const a = [...c.attributes].find(x => /^data-lk[ab]$/i.test(x.name)); if (!a) return;
     const s = a.name.slice(-1).toUpperCase(), r0 = Store.rooms[id], list = ticks(id, s, r0?.players[s] || {}), e = a.value;
@@ -1451,45 +1677,26 @@ function armyText(r, s) {
 }
 function attackView(id, r) {
   const w = winner(r);
-  const resBox = s => {
-    const res = r.results?.[s], can = canActFor(r, s) || isMod();
-    return `<div class="stack"><h3>${esc(r.players[s].name)} attacking ${esc(r.players[other(s)].name)}</h3>
-      ${res ? `<div class="mono">${"★".repeat(+res.stars)}${"☆".repeat(3 - res.stars)} · ${res.pct}% · ${res.time}s left</div>` : ""}
-      ${can && r.phase === "attack" ? `<div class="row">
-        <label class="f">Stars<select id="r-${s}-stars">${[0, 1, 2, 3].map(n => `<option ${res && +res.stars === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-        <label class="f">Destruction %<input id="r-${s}-pct" type="number" min="0" max="100" value="${res ? res.pct : ""}" style="width:90px"></label>
-        <label class="f">Seconds left<input id="r-${s}-time" type="number" min="0" max="180" value="${res ? res.time : ""}" style="width:90px"></label>
-        <button type="button" data-res="${s}">${res ? "Update" : "Submit"}</button></div>` : (!res ? `<div class="muted">Waiting for result.</div>` : "")}
-    </div>`;
-  };
   return `
     ${r.armyUntil && r.phase === "attack" ? `<div class="status" style="border-color:var(--accent)"><b>Army building</b><span class="clock js-armyclock">${fmt(Math.max(0, r.armyUntil - now()))}</span><span class="small muted">Build your army on the site before the time runs out. After that the builder locks.</span></div>` : ""}
-    <div class="note" style="margin-bottom:12px">Draft complete. Use <b>Build army link</b> to set up your army and copy it straight into the game. Train only your picks; your Clan Castle can hold your own drafted items only. Send each other friendly challenges and start both attacks in the same 15-minute window.</div>
+    <div class="note" style="margin-bottom:12px">Draft complete. Use <b>Build army link</b> to set up your army and copy it straight into the game. Train only your picks; your Clan Castle can hold your own drafted items only. Then send each other friendly challenges.</div>
 
     <div class="grid2">${["A", "B"].map(s => `<section class="panel roster ${s}"><div class="head"><span class="name seat${s}">${esc(r.players[s].name)}</span><span class="spacer"></span>${canActFor(r, s) || !Store.live ? `<a class="btn primary" href="#army-${id}-${s}">Build army link</a>` : ""}<button type="button" data-copy="${s}">Copy list</button></div>${rosterHTML(r, s)}</section>`).join("")}</div>
     <section class="panel stack" style="margin-top:12px">
-      <h2>Results</h2>
-      <div class="grid2">${resBox("A")}${resBox("B")}</div>
-      ${w ? `<div class="win">${w === "tie" ? "Full tie: replay with a fresh draft." : `<span class="seat${w}">${esc(r.players[w].name)}</span> wins`}</div><div class="small muted">Stars first, then destruction %, then time left.</div>` : ""}
-      <div class="row">${r.phase === "attack" && w && (isHost(r) || isMod() || mySeats(r).length) ? `<button type="button" class="primary" id="finish">Close room as finished</button>` : ""}
-      ${(isHost(r) || isMod()) ? `<button type="button" id="rematch">Rematch with a new pool</button>` : ""}</div>
+      <h2>Result</h2>
+      ${w ? `<div class="win">${w === "tie" ? "It's a tie." : `<span class="seat${w}">${esc(r.players[w].name)}</span> wins`}</div><div class="small muted">Confirmed by the admin.</div>`
+        : `<div class="muted">The admin confirms the winner after both attacks.</div>`}
+      ${(isHost(r) || isMod()) ? `<div class="row"><button type="button" id="rematch">Rematch with a new pool</button></div>` : ""}
     </section>`;
 }
 function bindAttack(id, r) {
   app.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
     try { await navigator.clipboard.writeText(armyText(r, b.dataset.copy)); toast("Army copied.") } catch (e) { toast("Copy is blocked here. Select the roster text instead.") }
   });
-  app.querySelectorAll("[data-res]").forEach(b => b.onclick = () => {
-    const s = b.dataset.res, pe = document.getElementById(`r-${s}-pct`), te = document.getElementById(`r-${s}-time`);
-    const stars = +document.getElementById(`r-${s}-stars`).value, pct = +pe.value, time = +te.value;
-    if (pe.value === "" || te.value === "" || pct < 0 || pct > 100 || time < 0 || time > 180) { toast("Enter destruction 0–100 and seconds left 0–180."); return }
-    Store.mutate(id, x => { x.results = x.results || {}; x.results[s] = { stars, pct, time }; return x });
-  });
-  const f = document.getElementById("finish"); if (f) f.onclick = () => Store.mutate(id, x => { x.phase = "done"; return x });
   const rm = document.getElementById("rematch");
   if (rm) rm.onclick = () => confirmInline(rm, "Same players, new pool?", async () => {
     const n = structuredClone(r);
-    Object.assign(n, { name: r.name.replace(/ \(rematch\)$/, "") + " (rematch)", createdAt: now(), phase: "lobby", first: null, turn: 0, done: {}, pool: [], picks: [], turnStart: null, previewUntil: null, armyUntil: null, paused: false, pausedLeft: null, rerolls: 0, reroll: null, results: { A: null, B: null } });
+    Object.assign(n, { name: r.name.replace(/ \(rematch\)$/, "") + " (rematch)", createdAt: now(), phase: "lobby", first: null, turn: 0, done: {}, pool: [], picks: [], turnStart: null, previewUntil: null, armyUntil: null, paused: false, pausedLeft: null, rerolls: 0, reroll: null, winner: null });
     for (const s of ["A", "B"]) if (n.players[s] && !n.players[s].bot) n.players[s].ready = false;
     const nid = await Store.create(n); location.hash = "r-" + nid;
   });

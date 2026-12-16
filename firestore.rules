@@ -6,28 +6,41 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.email == "admin@coc-megadraft.app";
     }
 
+    // uid of whoever sits in seat s, or null when the seat is empty or only reserved by name
+    function seatUid(d, s) {
+      return d.players.get(s, null) == null ? null : d.players.get(s, null).get('uid', null);
+    }
+
     match /rooms/{roomId} {
       // Anyone can see rooms (lobby list and spectating).
       allow read: if true;
 
-      // Signed-in (anonymous) users create rooms they host.
-      allow create: if request.auth != null
+      // Signed-in (anonymous) users create rooms they host and sit in. The admin can create any room (no seat needed).
+      allow create: if isAdmin() || (request.auth != null
         && request.resource.data.hostUid == request.auth.uid
-        && request.resource.data.players.A.uid == request.auth.uid;
+        && request.resource.data.players.A.uid == request.auth.uid);
 
-      // Only the two seated players change a room, plus a newcomer taking the empty seat.
+      // Only the host and the seated players change a room, plus a newcomer taking an open seat
+      // (empty, or reserved by name and not yet claimed). Only the admin sets the winner.
       allow update: if isAdmin() || (request.auth != null
         && request.resource.data.hostUid == resource.data.hostUid
+        && request.resource.data.get('winner', null) == resource.data.get('winner', null)
         && (
           request.auth.uid == resource.data.hostUid
-          || (resource.data.players.B != null && request.auth.uid == resource.data.players.B.uid)
-          || (resource.data.players.B == null
-              && request.resource.data.players.B != null
-              && request.resource.data.players.B.uid == request.auth.uid)
+          || request.auth.uid == seatUid(resource.data, 'A')
+          || request.auth.uid == seatUid(resource.data, 'B')
+          || (seatUid(resource.data, 'A') == null && seatUid(request.resource.data, 'A') == request.auth.uid)
+          || (seatUid(resource.data, 'B') == null && seatUid(request.resource.data, 'B') == request.auth.uid)
         ));
 
       // The host or the admin deletes a room.
       allow delete: if isAdmin() || (request.auth != null && request.auth.uid == resource.data.hostUid);
+    }
+
+    // The tournament bracket (brackets/current, plus archived ones): anyone reads it, only the admin writes it.
+    match /brackets/{bracketId} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
   }
 }
